@@ -1,0 +1,907 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SuperMind AI — ذكاء اصطناعي متعدد العقول</title>
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Cairo', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            bg: '#070913',
+            panel: '#0f1324',
+            panelLight: '#161b33',
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Markdown, Sanitizer & Syntax Highlighting -->
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/tokyo-night-dark.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+
+  <style>
+    body {
+      background-color: #070913;
+      background-image:
+        radial-gradient(circle at 15% 15%, rgba(124, 58, 237, 0.14), transparent 35%),
+        radial-gradient(circle at 85% 80%, rgba(6, 182, 212, 0.12), transparent 35%);
+      color: #e2e8f0;
+      overflow: hidden;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.25); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.45); }
+
+    /* Glass Effect */
+    .glass {
+      background: rgba(15, 19, 36, 0.72);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    /* Glow Button */
+    .glow-gradient {
+      background: linear-gradient(135deg, #7c3aed 0%, #2563eb 50%, #06b6d4 100%);
+    }
+    .glow-text {
+      background: linear-gradient(135deg, #c4b5fd 0%, #60a5fa 50%, #22d3ee 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    /* Markdown Styles */
+    .prose-ai p { margin-bottom: 0.85rem; line-height: 1.85; }
+    .prose-ai p:last-child { margin-bottom: 0; }
+    .prose-ai h1, .prose-ai h2, .prose-ai h3 { font-weight: 800; margin: 1.2rem 0 0.6rem; color: #f8fafc; }
+    .prose-ai h1 { font-size: 1.35rem; }
+    .prose-ai h2 { font-size: 1.2rem; }
+    .prose-ai h3 { font-size: 1.05rem; }
+    .prose-ai ul, .prose-ai ol { margin: 0.5rem 0 0.9rem; padding-right: 1.4rem; }
+    .prose-ai ul { list-style-type: disc; }
+    .prose-ai ol { list-style-type: decimal; }
+    .prose-ai li { margin-bottom: 0.35rem; line-height: 1.75; }
+    .prose-ai strong { color: #ffffff; font-weight: 700; }
+    .prose-ai blockquote {
+      border-right: 3px solid #7c3aed;
+      padding: 0.4rem 0.9rem;
+      background: rgba(124, 58, 237, 0.08);
+      border-radius: 0.4rem;
+      margin: 0.75rem 0;
+    }
+    .prose-ai code:not(pre code) {
+      font-family: 'JetBrains Mono', monospace;
+      background: rgba(148, 163, 184, 0.16);
+      color: #38bdf8;
+      padding: 0.12rem 0.4rem;
+      border-radius: 0.35rem;
+      font-size: 0.85em;
+      direction: ltr;
+      display: inline-block;
+    }
+    .code-wrapper {
+      position: relative;
+      margin: 0.9rem 0;
+      border-radius: 0.75rem;
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,0.1);
+      direction: ltr;
+      text-align: left;
+      background: #1a1b26;
+    }
+    .code-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.45rem 0.85rem;
+      background: rgba(255,255,255,0.04);
+      border-bottom: 1px solid rgba(255,255,255,0.07);
+      font-size: 0.75rem;
+      color: #94a3b8;
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .code-wrapper pre {
+      margin: 0;
+      padding: 1rem;
+      overflow-x: auto;
+      font-size: 0.85rem;
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .prose-ai table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 0.9rem 0;
+      font-size: 0.9rem;
+    }
+    .prose-ai th, .prose-ai td {
+      border: 1px solid rgba(255,255,255,0.12);
+      padding: 0.5rem 0.75rem;
+      text-align: right;
+    }
+    .prose-ai th { background: rgba(255,255,255,0.06); font-weight: 700; }
+
+    /* Animations */
+    @keyframes pulseDot {
+      0%, 80%, 100% { transform: scale(0.6); opacity: 0.4; }
+      40% { transform: scale(1); opacity: 1; }
+    }
+    .dot-1 { animation: pulseDot 1.2s infinite 0s; }
+    .dot-2 { animation: pulseDot 1.2s infinite 0.2s; }
+    .dot-3 { animation: pulseDot 1.2s infinite 0.4s; }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-up { animation: fadeUp 0.28s ease-out forwards; }
+  </style>
+</head>
+<body class="h-screen flex font-sans select-none sm:select-auto">
+
+  <!-- Mobile Sidebar Overlay -->
+  <div id="sidebarOverlay" onclick="toggleSidebar()" class="fixed inset-0 bg-black/60 z-30 hidden lg:hidden backdrop-blur-sm"></div>
+
+  <!-- Sidebar -->
+  <aside id="sidebar" class="fixed lg:static inset-y-0 right-0 z-40 w-72 glass border-l border-white/10 flex flex-col transition-transform duration-300 translate-x-full lg:translate-x-0">
+    <!-- Logo -->
+    <div class="p-4 flex items-center justify-between border-b border-white/10">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl glow-gradient flex items-center justify-center shadow-lg shadow-violet-600/30 text-xl">
+          🧠
+        </div>
+        <div>
+          <h1 class="font-extrabold text-lg leading-tight tracking-wide glow-text">SuperMind</h1>
+          <p class="text-[11px] text-slate-400">نظام العقول المتعددة</p>
+        </div>
+      </div>
+      <button onclick="toggleSidebar()" class="lg:hidden p-1.5 rounded-lg hover:bg-white/10 text-slate-400">✕</button>
+    </div>
+
+    <!-- New Chat Button -->
+    <div class="p-3">
+      <button onclick="createNewChat()" class="w-full py-2.5 px-4 rounded-xl glow-gradient hover:opacity-95 active:scale-[0.99] transition font-bold text-sm text-white flex items-center justify-center gap-2 shadow-lg shadow-blue-600/20">
+        <span>＋</span> محادثة جديدة
+      </button>
+    </div>
+
+    <!-- Chat History -->
+    <div class="px-3 pb-1 text-xs font-semibold text-slate-500">المحادثات السابقة</div>
+    <div id="chatList" class="flex-1 overflow-y-auto px-2 space-y-1 pb-3"></div>
+
+    <!-- Bottom Controls -->
+    <div class="p-3 border-t border-white/10 space-y-2">
+      <!-- Status Badge -->
+      <div id="apiStatus" class="px-3 py-2 rounded-xl bg-white/5 border border-white/10 text-xs flex items-center justify-between">
+        <span class="flex items-center gap-2">
+          <span id="statusDot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+          <span id="statusText" class="text-slate-300">غير متصل بمفتاح</span>
+        </span>
+        <span id="providerBadge" class="text-[10px] px-1.5 py-0.5 rounded bg-white/10 text-slate-300 uppercase">Groq</span>
+      </div>
+
+      <button onclick="openSettings()" class="w-full py-2.5 px-3 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 transition text-sm font-semibold flex items-center justify-center gap-2 text-slate-200">
+        ⚙️ الإعدادات والنماذج
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="flex-1 flex flex-col h-screen min-w-0 relative">
+
+    <!-- Top Header -->
+    <header class="h-16 px-4 flex items-center justify-between border-b border-white/10 glass z-20 shrink-0">
+      <div class="flex items-center gap-3 min-w-0">
+        <button onclick="toggleSidebar()" class="lg:hidden p-2 rounded-xl bg-white/5 hover:bg-white/10 text-slate-200">
+          ☰
+        </button>
+        <div class="min-w-0">
+          <h2 id="currentChatTitle" class="font-bold text-sm sm:text-base truncate text-white">محادثة جديدة</h2>
+          <p id="activeModeSubtitle" class="text-[11px] text-cyan-400 truncate">وضع SuperMind: 3 نماذج + قاضٍ</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <!-- Specialty Selector -->
+        <select id="specialtySelect" onchange="saveQuickSettings()" class="hidden sm:block bg-white/5 border border-white/10 rounded-xl px-3 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-violet-500 cursor-pointer">
+          <option value="general" class="bg-panel">🌐 عام (كلشي)</option>
+          <option value="coding" class="bg-panel">💻 خبير برمجة</option>
+          <option value="study" class="bg-panel">📚 أستاذ وشرح</option>
+          <option value="content" class="bg-panel">✍️ صناعة محتوى</option>
+          <option value="business" class="bg-panel">📈 أعمال ومشاريع</option>
+        </select>
+
+        <!-- SuperMind Toggle -->
+        <button id="superMindToggle" onclick="toggleSuperMind()" class="flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-bold border transition">
+          <span>⚡</span>
+          <span id="superMindLabel">SuperMind</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Messages Container -->
+    <div id="messagesContainer" class="flex-1 overflow-y-auto px-4 py-6 scroll-smooth">
+      <div id="messagesInner" class="max-w-3xl mx-auto space-y-6">
+        <!-- Welcome Screen injected by JS -->
+      </div>
+    </div>
+
+    <!-- Input Area -->
+    <div class="p-3 sm:p-4 shrink-0 z-20">
+      <div class="max-w-3xl mx-auto">
+        <div class="glass rounded-2xl p-2 border border-white/15 focus-within:border-violet-500/70 focus-within:shadow-lg focus-within:shadow-violet-600/15 transition">
+          <textarea
+            id="userInput"
+            rows="1"
+            placeholder="اسأل SuperMind أي شي..."
+            onkeydown="handleKeyDown(event)"
+            oninput="autoResize(this)"
+            class="w-full bg-transparent px-3 py-2 text-sm sm:text-base text-white placeholder-slate-400 focus:outline-none resize-none max-h-44 leading-relaxed"
+          ></textarea>
+
+          <div class="flex items-center justify-between px-2 pt-1">
+            <div class="flex items-center gap-2 text-[11px] text-slate-400">
+              <span id="modelHint" class="truncate max-w-[180px] sm:max-w-xs"></span>
+            </div>
+
+            <button
+              id="sendBtn"
+              onclick="sendMessage()"
+              class="px-4 py-2 rounded-xl glow-gradient text-white font-bold text-sm hover:opacity-95 active:scale-95 transition flex items-center gap-1.5 disabled:opacity-40 disabled:cursor-not-allowed shadow-md shadow-violet-600/25"
+            >
+              <span>إرسال</span>
+              <span>↑</span>
+            </button>
+          </div>
+        </div>
+        <p class="text-center text-[10px] text-slate-500 mt-2">
+          SuperMind يعمل عبر مفاتيح API الخاصة بك — جميع المحادثات محفوظة محلياً في متصفحك.
+        </p>
+      </div>
+    </div>
+  </main>
+
+  <!-- Settings Modal -->
+  <div id="settingsModal" class="fixed inset-0 z-50 bg-black/70 backdrop-blur-md hidden items-center justify-center p-4">
+    <div class="glass w-full max-w-lg rounded-2xl border border-white/15 shadow-2xl overflow-hidden animate-fade-up">
+      <div class="p-4 border-b border-white/10 flex items-center justify-between">
+        <h3 class="font-extrabold text-lg text-white flex items-center gap-2">⚙️ إعدادات النماذج والاتصال</h3>
+        <button onclick="closeSettings()" class="p-1.5 rounded-lg hover:bg-white/10 text-slate-400">✕</button>
+      </div>
+
+      <div class="p-5 space-y-4 max-h-[75vh] overflow-y-auto text-sm">
+        <!-- Provider -->
+        <div>
+          <label class="block text-xs font-bold text-slate-300 mb-1.5">المزوّد (Provider)</label>
+          <select id="providerSelect" onchange="onProviderChange()" class="w-full bg-panelLight border border-white/15 rounded-xl px-3 py-2.5 text-white focus:outline-none focus:border-violet-500">
+            <option value="groq">Groq (مجاني وسريع جداً — موصى به)</option>
+            <option value="openrouter">OpenRouter (يحتوي عشرات النماذج المجانية)</option>
+            <option value="ollama">Ollama (محلي على كمبيوترك بدون نت)</option>
+            <option value="custom">مخصص (أي API متوافق مع OpenAI)</option>
+          </select>
+        </div>
+
+        <!-- Helper link -->
+        <div id="providerHelp" class="p-3 rounded-xl bg-violet-500/10 border border-violet-500/25 text-xs text-violet-200 leading-relaxed"></div>
+
+        <!-- API Key -->
+        <div id="apiKeyGroup">
+          <label class="block text-xs font-bold text-slate-300 mb-1.5">مفتاح الـ API Key</label>
+          <input id="apiKeyInput" type="password" placeholder="الصق المفتاح هنا (مثلاً gsk_... أو sk-or-...)" class="w-full bg-panelLight border border-white/15 rounded-xl px-3 py-2.5 text-white placeholder-slate-500 focus:outline-none focus:border-violet-500 font-mono text-xs" dir="ltr">
+        </div>
+
+        <!-- Base URL -->
+        <div>
+          <label class="block text-xs font-bold text-slate-300 mb-1.5">رابط الـ API (Base URL)</label>
+          <input id="baseUrlInput" type="text" class="w-full bg-panelLight border border-white/15 rounded-xl px-3 py-2.5 text-slate-200 focus:outline-none focus:border-violet-500 font-mono text-xs" dir="ltr">
+        </div>
+
+        <!-- Single Model -->
+        <div>
+          <label class="block text-xs font-bold text-slate-300 mb-1.5">النموذج الأساسي (للرد السريع + القاضي)</label>
+          <input id="mainModelInput" type="text" class="w-full bg-panelLight border border-white/15 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-violet-500 font-mono text-xs" dir="ltr">
+        </div>
+
+        <!-- SuperMind 3 Models -->
+        <div class="p-3.5 rounded-xl bg-white/5 border border-white/10 space-y-2.5">
+          <div class="text-xs font-bold text-cyan-300">🧠 نماذج وضع SuperMind (تعمل بالتوازي)</div>
+          <input id="smModel1" type="text" placeholder="النموذج الأول" class="w-full bg-panel border border-white/10 rounded-lg px-3 py-2 text-white font-mono text-xs" dir="ltr">
+          <input id="smModel2" type="text" placeholder="النموذج الثاني" class="w-full bg-panel border border-white/10 rounded-lg px-3 py-2 text-white font-mono text-xs" dir="ltr">
+          <input id="smModel3" type="text" placeholder="النموذج الثالث" class="w-full bg-panel border border-white/10 rounded-lg px-3 py-2 text-white font-mono text-xs" dir="ltr">
+        </div>
+
+        <!-- Custom System Prompt -->
+        <div>
+          <label class="block text-xs font-bold text-slate-300 mb-1.5">تعليمات إضافية لشخصية الذكاء (اختياري)</label>
+          <textarea id="customPromptInput" rows="2" placeholder="مثلاً: جاوبني باللهجة العراقية وبشكل مختصر..." class="w-full bg-panelLight border border-white/15 rounded-xl px-3 py-2 text-white placeholder-slate-500 focus:outline-none focus:border-violet-500 text-xs"></textarea>
+        </div>
+      </div>
+
+      <div class="p-4 border-t border-white/10 flex items-center justify-end gap-2">
+        <button onclick="closeSettings()" class="px-4 py-2 rounded-xl bg-white/5 hover:bg-white/10 text-slate-300 text-sm font-semibold">إلغاء</button>
+        <button onclick="saveSettings()" class="px-5 py-2 rounded-xl glow-gradient text-white text-sm font-bold hover:opacity-95">حفظ الإعدادات</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-slate-900 border border-white/15 text-white text-xs font-bold shadow-2xl hidden animate-fade-up"></div>
+
+  <script>
+    // ============== PRESETS ==============
+    const PROVIDERS = {
+      groq: {
+        name: 'Groq',
+        baseUrl: 'https://api.groq.com/openai/v1/chat/completions',
+        needsKey: true,
+        mainModel: 'llama-3.3-70b-versatile',
+        smModels: ['llama-3.3-70b-versatile', 'llama-3.1-8b-instant', 'qwen/qwen3-32b'],
+        help: 'احصل على مفتاح مجاني من <a href="https://console.groq.com/keys" target="_blank" class="underline font-bold text-cyan-300">console.groq.com/keys</a> (سجّل بحساب Google وانسخ المفتاح). يمكنك تعديل أسماء النماذج بالأسفل إذا تغيرت.'
+      },
+      openrouter: {
+        name: 'OpenRouter',
+        baseUrl: 'https://openrouter.ai/api/v1/chat/completions',
+        needsKey: true,
+        mainModel: 'meta-llama/llama-3.3-70b-instruct:free',
+        smModels: ['meta-llama/llama-3.3-70b-instruct:free', 'deepseek/deepseek-r1:free', 'qwen/qwen-2.5-72b-instruct:free'],
+        help: 'احصل على مفتاح مجاني من <a href="https://openrouter.ai/keys" target="_blank" class="underline font-bold text-cyan-300">openrouter.ai/keys</a> — يدعم عشرات النماذج المجانية (التي تنتهي بـ :free) والمدفوعة.'
+      },
+      ollama: {
+        name: 'Ollama',
+        baseUrl: 'http://localhost:11434/v1/chat/completions',
+        needsKey: false,
+        mainModel: 'qwen2.5:7b',
+        smModels: ['qwen2.5:7b', 'deepseek-r1:7b', 'llama3.1:8b'],
+        help: 'يعمل مباشرة مع Ollama المثبّت على جهازك بدون مفتاح. إذا واجهت مشكلة CORS شغّل Ollama مع المتغير <code class="px-1 bg-black/40 rounded">OLLAMA_ORIGINS=*</code>.'
+      },
+      custom: {
+        name: 'Custom',
+        baseUrl: 'https://api.openai.com/v1/chat/completions',
+        needsKey: true,
+        mainModel: 'gpt-4o-mini',
+        smModels: ['gpt-4o-mini', 'gpt-4o-mini', 'gpt-4o-mini'],
+        help: 'أدخل أي رابط API متوافق مع OpenAI (مثل OpenAI، DeepSeek، Together، وغيرها).'
+      }
+    };
+
+    const SPECIALTIES = {
+      general: 'أنت SuperMind، مساعد ذكاء اصطناعي فائق الذكاء، دقيق، وواضح. جاوب دائماً بنفس لغة المستخدم.',
+      coding: 'أنت SuperMind، مهندس برمجيات خبير جداً. اكتب أكواداً نظيفة، حديثة، آمنة، وشرحاً مختصراً وواضحاً بدون حشو.',
+      study: 'أنت SuperMind، أستاذ جامعي متميز. اشرح المفاهيم ببساطة مع أمثلة واضحة وخطوات مرتبة لتسهيل الفهم والحفظ.',
+      content: 'أنت SuperMind، كاتب محتوى واستراتيجي إبداعي. قدّم أفكاراً جذابة، عناوين قوية، ونصوصاً احترافية مؤثرة.',
+      business: 'أنت SuperMind، مستشار أعمال وريادة شركات. قدّم خططاً عملية، تحليلاً واقعياً، وأرقاماً أو خطوات قابلة للتنفيذ.'
+    };
+
+    const QUICK_PROMPTS = [
+      { icon: '💻', title: 'برمجة لعبة', text: 'اكتب لي لعبة Snake كاملة بملف HTML واحد بتصميم نيون جذاب' },
+      { icon: '🚀', title: 'فكرة مشروع', text: 'أعطني 5 أفكار مشاريع أونلاين مربحة برأس مال شبه صفر مع خطة تنفيذ' },
+      { icon: '📚', title: 'اشرح ببساطة', text: 'اشرح لي كيف يعمل الذكاء الاصطناعي كأني عمري 14 سنة مع أمثلة' },
+      { icon: '✍️', title: 'كتابة محتوى', text: 'اكتب لي سكريبت فيديو ريلز مدته 45 ثانية يجذب المشاهد من أول ثانيتين عن تنظيم الوقت' }
+    ];
+
+    // ============== STATE ==============
+    let settings = JSON.parse(localStorage.getItem('sm_settings')) || {
+      provider: 'groq',
+      apiKey: '',
+      baseUrl: PROVIDERS.groq.baseUrl,
+      mainModel: PROVIDERS.groq.mainModel,
+      smModels: [...PROVIDERS.groq.smModels],
+      superMind: true,
+      specialty: 'general',
+      customPrompt: ''
+    };
+
+    let chats = JSON.parse(localStorage.getItem('sm_chats')) || [];
+    let currentChatId = null;
+    let isGenerating = false;
+
+    // ============== INIT ==============
+    marked.setOptions({ breaks: true, gfm: true });
+
+    function init() {
+      updateUIState();
+      if (chats.length > 0) {
+        loadChat(chats[0].id);
+      } else {
+        createNewChat(false);
+      }
+      renderChatList();
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => t.classList.add('hidden'), 3000);
+    }
+
+    function toggleSidebar() {
+      const sb = document.getElementById('sidebar');
+      const ov = document.getElementById('sidebarOverlay');
+      sb.classList.toggle('translate-x-full');
+      ov.classList.toggle('hidden');
+    }
+
+    function autoResize(el) {
+      el.style.height = 'auto';
+      el.style.height = Math.min(el.scrollHeight, 176) + 'px';
+    }
+
+    function handleKeyDown(e) {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        sendMessage();
+      }
+    }
+
+    // ============== SETTINGS ==============
+    function openSettings() {
+      document.getElementById('providerSelect').value = settings.provider;
+      document.getElementById('apiKeyInput').value = settings.apiKey;
+      document.getElementById('baseUrlInput').value = settings.baseUrl;
+      document.getElementById('mainModelInput').value = settings.mainModel;
+      document.getElementById('smModel1').value = settings.smModels[0] || '';
+      document.getElementById('smModel2').value = settings.smModels[1] || '';
+      document.getElementById('smModel3').value = settings.smModels[2] || '';
+      document.getElementById('customPromptInput').value = settings.customPrompt || '';
+      updateProviderHelp(settings.provider);
+
+      const modal = document.getElementById('settingsModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeSettings() {
+      const modal = document.getElementById('settingsModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function onProviderChange() {
+      const p = document.getElementById('providerSelect').value;
+      const preset = PROVIDERS[p];
+      document.getElementById('baseUrlInput').value = preset.baseUrl;
+      document.getElementById('mainModelInput').value = preset.mainModel;
+      document.getElementById('smModel1').value = preset.smModels[0];
+      document.getElementById('smModel2').value = preset.smModels[1];
+      document.getElementById('smModel3').value = preset.smModels[2];
+      updateProviderHelp(p);
+    }
+
+    function updateProviderHelp(p) {
+      document.getElementById('providerHelp').innerHTML = PROVIDERS[p].help;
+      document.getElementById('apiKeyGroup').style.display = PROVIDERS[p].needsKey ? 'block' : 'none';
+    }
+
+    function saveSettings() {
+      settings.provider = document.getElementById('providerSelect').value;
+      settings.apiKey = document.getElementById('apiKeyInput').value.trim();
+      settings.baseUrl = document.getElementById('baseUrlInput').value.trim();
+      settings.mainModel = document.getElementById('mainModelInput').value.trim();
+      settings.smModels = [
+        document.getElementById('smModel1').value.trim(),
+        document.getElementById('smModel2').value.trim(),
+        document.getElementById('smModel3').value.trim()
+      ].filter(Boolean);
+      settings.customPrompt = document.getElementById('customPromptInput').value.trim();
+
+      localStorage.setItem('sm_settings', JSON.stringify(settings));
+      updateUIState();
+      closeSettings();
+      showToast('✅ تم حفظ الإعدادات بنجاح');
+    }
+
+    function saveQuickSettings() {
+      settings.specialty = document.getElementById('specialtySelect').value;
+      localStorage.setItem('sm_settings', JSON.stringify(settings));
+      showToast('تم تغيير التخصص');
+    }
+
+    function toggleSuperMind() {
+      settings.superMind = !settings.superMind;
+      localStorage.setItem('sm_settings', JSON.stringify(settings));
+      updateUIState();
+    }
+
+    function updateUIState() {
+      document.getElementById('specialtySelect').value = settings.specialty;
+
+      const btn = document.getElementById('superMindToggle');
+      const sub = document.getElementById('activeModeSubtitle');
+      const hint = document.getElementById('modelHint');
+
+      if (settings.superMind) {
+        btn.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border transition bg-violet-600/25 border-violet-500/60 text-violet-200 shadow-sm shadow-violet-600/20';
+        sub.textContent = `وضع SuperMind: ${settings.smModels.length} نماذج + قاضٍ`;
+        sub.className = 'text-[11px] text-cyan-400 truncate';
+        hint.textContent = `🧠 SuperMind (${settings.smModels.length} نماذج)`;
+      } else {
+        btn.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border transition bg-white/5 border-white/10 text-slate-400 hover:bg-white/10';
+        sub.textContent = `الوضع السريع: ${settings.mainModel}`;
+        sub.className = 'text-[11px] text-slate-400 truncate';
+        hint.textContent = `⚡ ${settings.mainModel}`;
+      }
+
+      const connected = !PROVIDERS[settings.provider].needsKey || settings.apiKey.length > 5;
+      document.getElementById('statusDot').className = `w-2 h-2 rounded-full ${connected ? 'bg-emerald-400 shadow-sm shadow-emerald-400' : 'bg-amber-400'}`;
+      document.getElementById('statusText').textContent = connected ? 'جاهز للعمل' : 'أضف مفتاح API';
+      document.getElementById('providerBadge').textContent = PROVIDERS[settings.provider].name;
+    }
+
+    // ============== CHATS ==============
+    function saveChats() {
+      localStorage.setItem('sm_chats', JSON.stringify(chats));
+    }
+
+    function createNewChat(closeMobile = true) {
+      const chat = {
+        id: 'c_' + Date.now(),
+        title: 'محادثة جديدة',
+        messages: []
+      };
+      chats.unshift(chat);
+      saveChats();
+      loadChat(chat.id);
+      renderChatList();
+      if (closeMobile && window.innerWidth < 1024) toggleSidebar();
+    }
+
+    function loadChat(id) {
+      currentChatId = id;
+      const chat = chats.find(c => c.id === id);
+      if (!chat) return;
+      document.getElementById('currentChatTitle').textContent = chat.title;
+      renderMessages();
+      renderChatList();
+    }
+
+    function deleteChat(e, id) {
+      e.stopPropagation();
+      chats = chats.filter(c => c.id !== id);
+      saveChats();
+      if (currentChatId === id) {
+        if (chats.length > 0) loadChat(chats[0].id);
+        else createNewChat(false);
+      } else {
+        renderChatList();
+      }
+    }
+
+    function renderChatList() {
+      const list = document.getElementById('chatList');
+      list.innerHTML = chats.map(c => `
+        <div onclick="loadChat('${c.id}'); if(window.innerWidth<1024) toggleSidebar();"
+          class="group flex items-center justify-between px-3 py-2.5 rounded-xl cursor-pointer transition text-xs font-semibold ${c.id === currentChatId ? 'bg-white/12 text-white border border-white/10' : 'text-slate-400 hover:bg-white/5 hover:text-slate-200'}">
+          <span class="truncate pr-1">💬 ${escapeHtml(c.title)}</span>
+          <button onclick="deleteChat(event, '${c.id}')" class="opacity-0 group-hover:opacity-100 hover:text-rose-400 px-1 transition" title="حذف">🗑</button>
+        </div>
+      `).join('');
+    }
+
+    // ============== RENDERING ==============
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+
+    function renderMarkdown(text) {
+      // Extract <think> blocks neatly
+      let thinkHtml = '';
+      const thinkMatch = text.match(/<think>([\s\S]*?)<\/think>/i);
+      if (thinkMatch) {
+        const thought = thinkMatch[1].trim();
+        text = text.replace(/<think>[\s\S]*?<\/think>/gi, '').trim();
+        if (thought) {
+          thinkHtml = `
+            <details class="mb-3 rounded-xl bg-white/5 border border-white/10 text-xs text-slate-300">
+              <summary class="px-3 py-2 cursor-pointer font-bold text-slate-400 hover:text-white select-none">💭 عرض سلسلة التفكير</summary>
+              <div class="px-3 pb-3 pt-1 border-t border-white/5 whitespace-pre-wrap leading-relaxed text-slate-400">${escapeHtml(thought)}</div>
+            </details>`;
+        }
+      }
+
+      const rawHtml = marked.parse(text);
+      const cleanHtml = DOMPurify.sanitize(rawHtml);
+
+      // Wrap code blocks with copy button
+      const temp = document.createElement('div');
+      temp.innerHTML = cleanHtml;
+      temp.querySelectorAll('pre').forEach(pre => {
+        const code = pre.querySelector('code');
+        const langClass = code ? [...code.classList].find(c => c.startsWith('language-')) : '';
+        const lang = langClass ? langClass.replace('language-', '') : 'code';
+
+        if (code) hljs.highlightElement(code);
+
+        const wrapper = document.createElement('div');
+        wrapper.className = 'code-wrapper';
+        wrapper.innerHTML = `
+          <div class="code-header">
+            <span>${escapeHtml(lang)}</span>
+            <button onclick="copyCode(this)" class="hover:text-white transition px-2 py-0.5 rounded bg-white/5 hover:bg-white/15 font-sans">نسخ</button>
+          </div>
+        `;
+        pre.parentNode.insertBefore(wrapper, pre);
+        wrapper.appendChild(pre);
+      });
+
+      return thinkHtml + temp.innerHTML;
+    }
+
+    function copyCode(btn) {
+      const code = btn.closest('.code-wrapper').querySelector('code').innerText;
+      navigator.clipboard.writeText(code);
+      btn.textContent = '✓ تم النسخ';
+      setTimeout(() => btn.textContent = 'نسخ', 1800);
+    }
+
+    function renderMessages() {
+      const inner = document.getElementById('messagesInner');
+      const chat = chats.find(c => c.id === currentChatId);
+
+      if (!chat || chat.messages.length === 0) {
+        inner.innerHTML = `
+          <div class="pt-10 sm:pt-16 pb-6 text-center space-y-6 animate-fade-up">
+            <div class="w-20 h-20 mx-auto rounded-3xl glow-gradient flex items-center justify-center text-4xl shadow-2xl shadow-violet-600/35">
+              🧠
+            </div>
+            <div class="space-y-2">
+              <h2 class="text-2xl sm:text-4xl font-extrabold glow-text">أهلاً بك في SuperMind</h2>
+              <p class="text-slate-400 text-sm sm:text-base max-w-md mx-auto">
+                عدة نماذج ذكاء اصطناعي تفكر معاً، وقاضٍ يدمج لك أدق وأفضل إجابة.
+              </p>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-2xl mx-auto pt-4 text-right">
+              ${QUICK_PROMPTS.map(q => `
+                <button onclick="useQuickPrompt('${escapeHtml(q.text)}')" class="glass p-4 rounded-2xl hover:bg-white/10 hover:border-violet-500/40 transition text-right group">
+                  <div class="text-lg mb-1">${q.icon}</div>
+                  <div class="font-bold text-sm text-white group-hover:text-cyan-300 transition">${q.title}</div>
+                  <div class="text-xs text-slate-400 line-clamp-2 mt-0.5">${q.text}</div>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      inner.innerHTML = chat.messages.map(m => {
+        if (m.role === 'user') {
+          return `
+            <div class="flex justify-start animate-fade-up">
+              <div class="max-w-[85%] rounded-2xl rounded-tr-sm px-4 py-3 glow-gradient text-white text-sm sm:text-base leading-relaxed whitespace-pre-wrap shadow-lg shadow-blue-600/15">
+                ${escapeHtml(m.content)}
+              </div>
+            </div>
+          `;
+        } else {
+          let detailsHtml = '';
+          if (m.individual && m.individual.length > 0) {
+            detailsHtml = `
+              <details class="mt-3 rounded-xl bg-black/25 border border-white/10 text-xs">
+                <summary class="px-3 py-2 cursor-pointer font-bold text-cyan-300 hover:text-cyan-200 select-none">
+                  🔍 عرض إجابات النماذج الفردية (${m.individual.length})
+                </summary>
+                <div class="p-3 space-y-3 border-t border-white/10">
+                  ${m.individual.map(item => `
+                    <div class="p-3 rounded-xl bg-white/5 border border-white/5">
+                      <div class="font-mono text-[11px] font-bold text-violet-300 mb-1.5" dir="ltr">${escapeHtml(item.model)}</div>
+                      <div class="text-slate-300 whitespace-pre-wrap leading-relaxed">${escapeHtml(item.text)}</div>
+                    </div>
+                  `).join('')}
+                </div>
+              </details>
+            `;
+          }
+
+          return `
+            <div class="flex gap-3 items-start animate-fade-up">
+              <div class="w-8 h-8 rounded-xl bg-panelLight border border-white/10 flex items-center justify-center shrink-0 text-sm mt-0.5">
+                ${m.isSuperMind ? '🧠' : '⚡'}
+              </div>
+              <div class="flex-1 min-w-0 glass rounded-2xl rounded-tl-sm px-4 py-3.5 text-sm sm:text-base text-slate-200">
+                <div class="flex items-center justify-between mb-2 pb-1.5 border-b border-white/5 text-[11px] text-slate-400">
+                  <span class="font-bold ${m.isSuperMind ? 'text-cyan-300' : 'text-violet-300'}">${m.isSuperMind ? 'SuperMind (مدمج)' : escapeHtml(m.model || 'AI')}</span>
+                </div>
+                <div class="prose-ai">${renderMarkdown(m.content)}</div>
+                ${detailsHtml}
+              </div>
+            </div>
+          `;
+        }
+      }).join('');
+
+      scrollToBottom();
+    }
+
+    function scrollToBottom() {
+      const c = document.getElementById('messagesContainer');
+      c.scrollTop = c.scrollHeight;
+    }
+
+    function useQuickPrompt(text) {
+      const input = document.getElementById('userInput');
+      input.value = text;
+      autoResize(input);
+      sendMessage();
+    }
+
+    // ============== API CALLS ==============
+    async function callLLM(model, messages) {
+      const headers = { 'Content-Type': 'application/json' };
+      if (settings.apiKey) headers['Authorization'] = `Bearer ${settings.apiKey}`;
+      if (settings.provider === 'openrouter') {
+        headers['HTTP-Referer'] = window.location.href;
+        headers['X-Title'] = 'SuperMind AI';
+      }
+
+      const res = await fetch(settings.baseUrl, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({ model, messages, temperature: 0.7 })
+      });
+
+      if (!res.ok) {
+        const errText = await res.text();
+        throw new Error(`خطأ (${res.status}): ${errText.slice(0, 180)}`);
+      }
+
+      const data = await res.json();
+      return data.choices?.[0]?.message?.content || '';
+    }
+
+    function getSystemPrompt() {
+      let sp = SPECIALTIES[settings.specialty] || SPECIALTIES.general;
+      if (settings.customPrompt) sp += '\n' + settings.customPrompt;
+      return sp;
+    }
+
+    async function sendMessage() {
+      if (isGenerating) return;
+      const input = document.getElementById('userInput');
+      const text = input.value.trim();
+      if (!text) return;
+
+      if (PROVIDERS[settings.provider].needsKey && !settings.apiKey) {
+        showToast('⚠️ أضف مفتاح API أولاً من الإعدادات');
+        openSettings();
+        return;
+      }
+
+      const chat = chats.find(c => c.id === currentChatId);
+      chat.messages.push({ role: 'user', content: text });
+      if (chat.messages.length === 1) {
+        chat.title = text.slice(0, 32) + (text.length > 32 ? '...' : '');
+        document.getElementById('currentChatTitle').textContent = chat.title;
+      }
+
+      input.value = '';
+      autoResize(input);
+      saveChats();
+      renderChatList();
+      renderMessages();
+
+      isGenerating = true;
+      document.getElementById('sendBtn').disabled = true;
+
+      // Add thinking placeholder
+      const inner = document.getElementById('messagesInner');
+      const loaderId = 'loader_' + Date.now();
+      inner.insertAdjacentHTML('beforeend', `
+        <div id="${loaderId}" class="flex gap-3 items-start animate-fade-up">
+          <div class="w-8 h-8 rounded-xl bg-panelLight border border-white/10 flex items-center justify-center shrink-0 text-sm">
+            ${settings.superMind ? '🧠' : '⚡'}
+          </div>
+          <div class="glass rounded-2xl px-4 py-3 text-xs text-slate-300 space-y-2">
+            <div class="flex items-center gap-2 font-bold">
+              <span id="${loaderId}_status">${settings.superMind ? 'العقول تفكر بالتوازي...' : 'جاري التفكير...'}</span>
+              <span class="flex gap-1">
+                <span class="w-1.5 h-1.5 rounded-full bg-cyan-400 dot-1"></span>
+                <span class="w-1.5 h-1.5 rounded-full bg-blue-400 dot-2"></span>
+                <span class="w-1.5 h-1.5 rounded-full bg-violet-400 dot-3"></span>
+              </span>
+            </div>
+            ${settings.superMind ? `
+              <div class="flex flex-wrap gap-1.5">
+                ${settings.smModels.map((m, i) => `<span id="${loaderId}_m${i}" class="px-2 py-0.5 rounded-md bg-white/5 border border-white/10 font-mono text-[10px] text-slate-400" dir="ltr">⏳ ${escapeHtml(m)}</span>`).join('')}
+              </div>
+            ` : ''}
+          </div>
+        </div>
+      `);
+      scrollToBottom();
+
+      try {
+        const history = chat.messages.slice(-8).map(m => ({ role: m.role, content: m.content }));
+        const apiMessages = [{ role: 'system', content: getSystemPrompt() }, ...history];
+
+        if (settings.superMind && settings.smModels.length >= 2) {
+          const results = await Promise.all(
+            settings.smModels.map(async (model, i) => {
+              const badge = document.getElementById(`${loaderId}_m${i}`);
+              try {
+                const reply = await callLLM(model, apiMessages);
+                const clean = reply.replace(/<think>[\s\S]*?<\/think>/gi, '').trim();
+                if (badge) badge.innerHTML = `✅ ${escapeHtml(model)}`;
+                return { model, text: clean, ok: true };
+              } catch (err) {
+                if (badge) badge.innerHTML = `❌ ${escapeHtml(model)}`;
+                return { model, text: err.message, ok: false };
+              }
+            })
+          );
+
+          const valid = results.filter(r => r.ok && r.text);
+          if (valid.length === 0) throw new Error(results[0].text || 'فشلت جميع النماذج');
+
+          if (valid.length === 1) {
+            chat.messages.push({ role: 'assistant', content: valid[0].text, model: valid[0].model, isSuperMind: false });
+          } else {
+            const statusEl = document.getElementById(`${loaderId}_status`);
+            if (statusEl) statusEl.textContent = '⚖️ القاضي يراجع ويدمج أفضل إجابة...';
+
+            const combined = valid.map(v => `--- إجابة ${v.model} ---\n${v.text}`).join('\n\n');
+            const judgePrompt = `أنت القاضي النهائي في نظام SuperMind.\nسؤال المستخدم:\n${text}\n\nإجابات النماذج:\n${combined}\n\nمهمتك:\n1. اجمع أفضل وأدق الأفكار من الإجابات.\n2. صحّح أي خطأ أو تناقض.\n3. احذف التكرار والحشو.\n4. قدّم إجابة واحدة نهائية احترافية بنفس لغة المستخدم بدون ذكر أنك قاضٍ أو ذكر أسماء النماذج.`;
+
+            const finalAnswer = await callLLM(settings.mainModel, [
+              { role: 'system', content: getSystemPrompt() },
+              { role: 'user', content: judgePrompt }
+            ]);
+
+            chat.messages.push({
+              role: 'assistant',
+              content: finalAnswer,
+              isSuperMind: true,
+              individual: valid
+            });
+          }
+        } else {
+          const reply = await callLLM(settings.mainModel, apiMessages);
+          chat.messages.push({
+            role: 'assistant',
+            content: reply,
+            model: settings.mainModel,
+            isSuperMind: false
+          });
+        }
+      } catch (err) {
+        chat.messages.push({
+          role: 'assistant',
+          content: `❌ **حدث خطأ أثناء الاتصال:**\n\n\`${err.message}\`\n\nتأكد من صحة مفتاح الـ API واسم النموذج في الإعدادات (⚙️).`,
+          model: 'النظام',
+          isSuperMind: false
+        });
+      } finally {
+        document.getElementById(loaderId)?.remove();
+        isGenerating = false;
+        document.getElementById('sendBtn').disabled = false;
+        saveChats();
+        renderMessages();
+        input.focus();
+      }
+    }
+
+    init();
+  </script>
+</body>
+</html>
